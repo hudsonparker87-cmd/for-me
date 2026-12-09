@@ -45,7 +45,10 @@ def main():
     # می‌شود تا v2nodes اول از سهمیهٔ تست‌ها استفاده کند؛ حافظهٔ هاست با
     # relay_builder.py از راه فایل .globalping_host_cache.json در فضای کاری
     # همین اجرای ورک‌فلو مشترک است، پس هاست‌های بررسی‌شده دوباره تست نمی‌شوند.
-    print("[Globalping][v2nodes] پالایش تهران در v2nodes_configs.py انجام می‌شود (۱ پروب برای هر هاست؛ حافظهٔ هاست با relay_builder.py مشترک است)")
+    if os.environ.get("V2NODES_RAW", "") == "1":
+        print("[v2nodes] حالت خام: فقط کانفیگ‌های خام v2nodes استخراج و فرستاده می‌شوند؛ پالایش تهران و relay_builder خاموش‌اند")
+    else:
+        print("[Globalping][v2nodes] پالایش تهران در v2nodes_configs.py انجام می‌شود (۱ پروب برای هر هاست؛ حافظهٔ هاست با relay_builder.py مشترک است)")
     run_generator()
     print("[Globalping][v2nodes] مرحلهٔ v2nodes تمام شد؛ خروجی در ادامه کپی و ارسال می‌شود")
     desktop_output = DESKTOP / OUTPUT_NAME
@@ -62,6 +65,9 @@ def main():
         return
     shutil.copyfile(desktop_output, workspace_output)
     print(f"Copied {desktop_output} -> {workspace_output}")
+    if not (os.environ.get("TELEGRAM_API_ID") and os.environ.get("TELEGRAM_API_HASH") and os.environ.get("TELEGRAM_SESSION")):
+        print("[Telegram] مقادیر TELEGRAM_API_ID/HASH/SESSION تنظیم نشده‌اند — ارسال به تلگرام رد شد؛ فایل در ریپو ثبت می‌شود و با تنظیم Secrets در اجرای بعدی فرستاده می‌شود")
+        return
     asyncio.run(send_output(workspace_output))
 
 
