@@ -18,36 +18,25 @@ jobs:
         with:
           python-version: '3.10'
 
-      - name: Install Dependencies & Sing-Box
+      - name: Install Dependencies
         run: |
           pip install pyrogram tgcrypto requests
-          curl -Lo sing-box.tar.gz https://github.com/SagerNet/sing-box/releases/download/v1.9.0/sing-box-1.9.0-linux-amd64.tar.gz
-          tar -xzf sing-box.tar.gz
-          sudo mv sing-box-*/sing-box /usr/local/bin/
-          sing-box version
 
       - name: Run Script
         env:
           TELEGRAM_API_ID: ${{ secrets.TELEGRAM_API_ID }}
           TELEGRAM_API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
           TELEGRAM_SESSION: ${{ secrets.TELEGRAM_SESSION }}
-          # اختیاری: توکن Globalping سقف تست‌ها را از ۲۵۰ به ۵۰۰ در ساعت می‌برد؛
-          # بدون آن هم پالایش تهران با سقف ناشناس کار می‌کند.
-          GLOBALPING_TOKEN: ${{ secrets.GLOBALPING_TOKEN }}
-          # نود مقصد (exit-node) — مقادیر از Secrets خوانده می‌شوند، نه از کد.
-          EXIT_NODE_SERVER: ${{ secrets.EXIT_NODE_SERVER }}
-          EXIT_NODE_PORT: ${{ secrets.EXIT_NODE_PORT }}
-          EXIT_NODE_UUID: ${{ secrets.EXIT_NODE_UUID }}
+          # حالت خام: فقط کانفیگ‌های خام v2nodes استخراج می‌شوند؛
+          # پالایش تهران و ساخت زنجیرهٔ رله فعلاً خاموش است.
+          V2NODES_RAW: "1"
         run: |
-          # ترتیب اجرا: اول v2nodes تا اول از سهمیهٔ تست‌های Globalping
-          # استفاده کند، بعد relay_builder با هرچه از سهمیه ماند.
           python run_v2nodes_workflow.py
-          python relay_builder.py
 
       - name: Commit and Push Results
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add valid_relays.txt all_countries_v2nodes.txt
-          git diff-index --quiet HEAD || git commit -m "Update active relay list [skip ci]"
+          git add all_countries_v2nodes.txt
+          git diff-index --quiet HEAD || git commit -m "Update v2nodes configs [skip ci]"
           git push origin main
